@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chef Nicola 👨‍🍳 - Menù Forno a Legna</title>
+    <title>Chef Nicola 🧑‍🍳 - Menù Forno a Legna</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Fraunces (Rustico Elegante) & Plus Jakarta Sans (Leggibilità perfetta) -->
+    <!-- Firebase SDK v10 Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,11 +34,10 @@
                     }
                 }
             }
-        }
+        };
     </script>
 
     <style>
-        /* Nasconde la scrollbar sui filtri orizzontali mantenendo lo scorrimento fluido */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -44,7 +46,6 @@
             scrollbar-width: none;
         }
 
-        /* Nuovo sfondo ricco, caldo e materico per il menù: lino/pergamena artigianale + filigrana botanica */
         body {
             background-color: #F4ECE1;
             background-image: 
@@ -59,9 +60,8 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Card delle pizze traslucide con ombra morbida e bordo in rilievo */
         .pizza-card {
-            background: rgba(255, 253, 249, 0.88);
+            background: rgba(255, 253, 249, 0.90);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.85);
@@ -69,21 +69,16 @@
             transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
         .pizza-card:hover {
-            background: rgba(255, 253, 249, 0.96);
+            background: rgba(255, 253, 249, 0.98);
             box-shadow: 0 8px 24px -4px rgba(58, 42, 33, 0.13), 0 2px 6px rgba(58, 42, 33, 0.07);
         }
-        .pizza-card:active {
-            transform: scale(0.99);
-        }
 
-        /* Intestazione a contrasto effetto ardesia / legno scuro */
         .menu-slate-header {
             background: 
                 radial-gradient(circle at 85% 15%, rgba(214, 69, 53, 0.28) 0%, transparent 55%),
                 linear-gradient(145deg, #2A211E 0%, #1C1614 100%);
         }
 
-        /* Animazioni e sfondo per la schermata iniziale (Landing Page) */
         .hero-bg {
             background: 
                 radial-gradient(circle at 50% 32%, rgba(234, 88, 12, 0.34) 0%, rgba(184, 58, 45, 0.16) 42%, rgba(24, 17, 15, 0.96) 85%),
@@ -118,15 +113,15 @@
 <body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-terracotta selection:text-white">
 
     <!-- ===================================================================== -->
-    <!-- SCHERMATA INIZIALE / LANDING SCREEN A TUTTO SCHERMO                    -->
+    <!-- SCHERMATA INIZIALE / COPERTINA A TUTTO SCHERMO                        -->
     <!-- ===================================================================== -->
-    <section id="landing-screen" class="fixed inset-0 z-40 hero-bg text-cream flex flex-col items-center justify-between px-6 py-10 overflow-hidden transition-all duration-700 ease-in-out">
+    <section id="landing-screen" class="fixed inset-0 z-40 hero-bg text-cream flex flex-col items-center justify-between px-6 py-8 sm:py-10 overflow-y-auto transition-all duration-500 ease-in-out">
         
-        <!-- Bagliore caldo del forno a legna -->
-        <div class="oven-glow absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-gradient-to-tr from-terracotta/40 via-amber-500/25 to-transparent blur-3xl pointer-events-none"></div>
+        <!-- Bagliore caldo decorativo (pointer-events-none per non bloccare mai i click) -->
+        <div class="oven-glow fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-gradient-to-tr from-terracotta/40 via-amber-500/25 to-transparent blur-3xl pointer-events-none"></div>
 
-        <!-- Illustrazione Pizza Artigianale SVG sullo sfondo -->
-        <div class="absolute -bottom-28 -right-24 sm:-bottom-32 sm:-right-28 w-80 h-80 sm:w-[26rem] sm:h-[26rem] opacity-15 pointer-events-none pizza-spin">
+        <!-- Illustrazione Pizza SVG sullo sfondo -->
+        <div class="fixed -bottom-28 -right-24 sm:-bottom-32 sm:-right-28 w-80 h-80 sm:w-[26rem] sm:h-[26rem] opacity-15 pointer-events-none pizza-spin">
             <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                 <circle cx="100" cy="100" r="94" stroke="#FBBF24" stroke-width="6"/>
                 <circle cx="100" cy="100" r="82" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 4"/>
@@ -145,17 +140,17 @@
             </svg>
         </div>
 
-        <!-- Decorazione arco forno a legna in alto -->
-        <div class="relative z-10 flex flex-col items-center mt-2">
+        <!-- Badge in alto -->
+        <div class="relative z-20 flex flex-col items-center mt-1">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-300/25 text-amber-200 text-xs font-semibold tracking-widest uppercase shadow-lg">
                 <span>🔥</span> Forno a Legna Acceso
             </div>
         </div>
 
         <!-- Contenuto Centrale Hero -->
-        <div class="relative z-10 max-w-md w-full text-center flex flex-col items-center my-auto">
+        <div class="relative z-20 max-w-md w-full text-center flex flex-col items-center my-auto py-4">
             <!-- Emblema Centrale Pizza & Chef -->
-            <div class="float-badge relative mb-6">
+            <div class="float-badge relative mb-5">
                 <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-amber-500/25 to-terracotta/30 border-2 border-amber-300/40 backdrop-blur-md flex items-center justify-center shadow-2xl">
                     <span class="text-6xl sm:text-7xl select-none drop-shadow-md">🍕</span>
                 </div>
@@ -168,8 +163,8 @@
                 Benvenuti a casa di
             </p>
 
-            <h1 class="font-serif text-5xl sm:text-6xl font-extrabold text-cream tracking-tight leading-none drop-shadow-sm">
-                Chef Nicola <span class="inline-block">🧑‍🍳</span>
+            <h1 class="font-serif text-4xl sm:text-6xl font-extrabold text-cream tracking-tight leading-none drop-shadow-sm">
+                Pizzeria Chef Nicola <span class="inline-block">🧑‍🍳</span>
             </h1>
 
             <div class="w-16 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent rounded-full my-4"></div>
@@ -181,10 +176,12 @@
                 Impasto artigianale, ingredienti selezionati e cottura tradizionale sulla pietra refrattaria.
             </p>
 
-            <!-- Pulsante Principale "Vai al menù" -->
+            <!-- Pulsante Principale "Vai al menù" (con ID esplicito + onclick) -->
             <button 
-                onclick="enterMenu()" 
-                class="group mt-8 w-full max-w-xs bg-gradient-to-r from-terracotta to-tomato hover:from-tomato hover:to-terracotta text-white font-bold text-base sm:text-lg py-4 px-8 rounded-full shadow-[0_10px_30px_rgba(214,69,53,0.45)] hover:shadow-[0_14px_36px_rgba(214,69,53,0.65)] border border-amber-200/30 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3 cursor-pointer"
+                type="button"
+                id="btn-enter-menu"
+                onclick="window.enterMenu && window.enterMenu()" 
+                class="group mt-7 w-full max-w-xs bg-gradient-to-r from-terracotta to-tomato hover:from-tomato hover:to-terracotta text-white font-bold text-base sm:text-lg py-4 px-8 rounded-full shadow-[0_10px_30px_rgba(214,69,53,0.45)] hover:shadow-[0_14px_36px_rgba(214,69,53,0.65)] border border-amber-200/30 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3 cursor-pointer"
             >
                 <span>Vai al menù</span>
                 <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -193,26 +190,37 @@
             </button>
         </div>
 
-        <!-- Nota in basso nella Landing -->
-        <div class="relative z-10 text-center">
-            <p class="text-[11px] text-amber-200/60 tracking-wider uppercase font-medium">
-                15 Specialità &bull; Sfornate al momento
+        <!-- Footer Landing con accesso rapido Chef -->
+        <div class="relative z-20 text-center space-y-2.5">
+            <p class="text-[11px] text-amber-200/70 tracking-wider uppercase font-medium">
+                18 Specialità &bull; Pizze &amp; Dolci della Casa
             </p>
+            <button 
+                type="button"
+                id="btn-landing-admin"
+                onclick="window.requestChefAccess && window.requestChefAccess()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-100/80 hover:text-white text-[11px] font-semibold border border-white/15 transition-colors cursor-pointer"
+            >
+                <span>⚙️</span> Gestisci Menù
+            </button>
         </div>
     </section>
 
-    <!-- Contenitore Principale Mobile-First (Menù) -->
-    <div id="menu-app" class="w-full max-w-xl mx-auto px-4 pt-4 pb-12 opacity-0 transition-opacity duration-500">
+    <!-- ===================================================================== -->
+    <!-- CONTENITORE PRINCIPALE MENÙ DIGITALE                                  -->
+    <!-- ===================================================================== -->
+    <div id="menu-app" class="hidden w-full max-w-xl mx-auto px-4 pt-4 pb-12 transition-opacity duration-500">
         
         <!-- INTESTAZIONE PIZZERIA A CONTRASTO ARDESIA / LEGNO SCURO -->
         <header class="menu-slate-header text-cream rounded-3xl p-5 sm:p-6 mb-5 shadow-xl border border-amber-200/15 relative overflow-hidden">
-            <!-- Dettaglio decorativo sottile -->
             <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
 
-            <!-- Barra superiore con tasto Home -->
-            <div class="flex items-center justify-between mb-4 relative z-10">
+            <!-- Barra superiore con tasto Home e Stato Sync -->
+            <div class="flex items-center justify-between mb-4 relative z-10 gap-2">
                 <button 
-                    onclick="backToHome()" 
+                    type="button"
+                    id="btn-back-home"
+                    onclick="window.backToHome && window.backToHome()" 
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-xs font-semibold text-amber-100 shadow-sm transition-all cursor-pointer"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,9 +228,14 @@
                     </svg>
                     <span>Home</span>
                 </button>
-                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-terracotta/90 text-white text-[11px] font-bold tracking-wider uppercase shadow-sm border border-amber-300/20">
-                    🔥 Cotta al momento
-                </span>
+                <div class="flex items-center gap-2 flex-wrap justify-end">
+                    <span id="sync-status-badge" title="Stato sincronizzazione menù" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md text-amber-100/90 text-[10px] font-semibold tracking-wide border border-white/10">
+                        ⚪ Modalità Locale
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-terracotta/90 text-white text-[11px] font-bold tracking-wider uppercase shadow-sm border border-amber-300/20">
+                        🔥 Cotta al momento
+                    </span>
+                </div>
             </div>
 
             <div class="text-center relative z-10">
@@ -248,38 +261,38 @@
             <input 
                 type="text" 
                 id="search-input" 
-                placeholder="Cerca una pizza o un ingrediente..." 
+                placeholder="Cerca una pizza, un dolce o un ingrediente..." 
                 class="w-full bg-cream/90 backdrop-blur-md border border-white/80 rounded-2xl py-3 pl-10 pr-10 text-sm text-charcoal placeholder-wood/50 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta shadow-sm transition-all"
             >
             <svg class="w-4 h-4 text-wood/50 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
-            <button id="clear-search" class="hidden absolute right-3 top-2.5 p-1 text-wood/50 hover:text-charcoal">
+            <button type="button" id="clear-search" class="hidden absolute right-3 top-2.5 p-1 text-wood/50 hover:text-charcoal cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
         </div>
 
-        <!-- FILTRI RAPIDI (Barra Sticky con effetto vetro caldo) -->
-        <nav aria-label="Filtri categorie pizze" class="sticky top-2 z-20 bg-[#F4ECE1]/85 backdrop-blur-md py-2.5 px-2.5 mb-4 rounded-2xl border border-white/70 shadow-sm">
+        <!-- FILTRI RAPIDI (Barra Sticky) -->
+        <nav aria-label="Filtri categorie menù" class="sticky top-2 z-20 bg-[#F4ECE1]/90 backdrop-blur-md py-2.5 px-2.5 mb-4 rounded-2xl border border-white/70 shadow-sm">
             <div id="filter-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <button data-filter="all" class="filter-btn active whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-charcoal text-cream shadow-sm">
+                <button type="button" data-filter="all" class="filter-btn active whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-charcoal text-cream shadow-sm cursor-pointer">
                     Tutte
                 </button>
-                <button data-filter="rossa" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-terracotta/40">
-                    🍅 Rosse
+                <button type="button" data-filter="rossa" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-terracotta/40 cursor-pointer">
+                    🍅 Classiche (Rosse)
                 </button>
-                <button data-filter="bianca" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-terracotta/40">
-                    🧀 Bianche
+                <button type="button" data-filter="bianca" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-terracotta/40 cursor-pointer">
+                    🧀 Speciali (Bianche)
                 </button>
-                <button data-filter="vegetariana" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-basil/40">
+                <button type="button" data-filter="vegetariana" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-basil/40 cursor-pointer">
                     🌿 Vegetariane
                 </button>
-                <button data-filter="piccante" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-terracotta/40">
+                <button type="button" data-filter="piccante" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-terracotta/40 cursor-pointer">
                     🌶️ Piccanti
                 </button>
-                <button data-filter="dolce" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-amber-500/40">
+                <button type="button" data-filter="dolce" class="filter-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all bg-cream text-wood border border-stone-200 hover:border-amber-500/40 cursor-pointer">
                     🍫 Dolci
                 </button>
             </div>
@@ -287,22 +300,22 @@
 
         <!-- CONTATORE RISULTATI -->
         <div class="flex items-center justify-between mb-3 px-1">
-            <h2 id="section-title" class="font-serif text-lg font-bold text-charcoal">Le Nostre Pizze</h2>
-            <span id="pizza-count" class="text-xs font-semibold text-wood bg-cream/80 border border-white/80 px-2.5 py-1 rounded-full shadow-xs">15 pizze</span>
+            <h2 id="section-title" class="font-serif text-lg font-bold text-charcoal">Le Nostre Specialità</h2>
+            <span id="pizza-count" class="text-xs font-semibold text-wood bg-cream/85 border border-white/80 px-2.5 py-1 rounded-full shadow-xs">18 specialità</span>
         </div>
 
-        <!-- LISTA DELLE PIZZE -->
+        <!-- LISTA DELLE PIZZE E DOLCI -->
         <main id="menu-list" class="space-y-3.5">
-            <!-- Le schede delle pizze vengono generate dinamicamente via JS -->
+            <!-- Le schede vengono generate dinamicamente via JS -->
         </main>
 
-        <!-- STATO VUOTO (se nessun filtro corrisponde) -->
+        <!-- STATO VUOTO -->
         <div id="empty-state" class="hidden text-center py-12 bg-cream/90 backdrop-blur-md rounded-3xl border border-white/80 shadow-sm px-6 my-4">
             <span class="text-4xl block mb-2">🍕</span>
-            <h3 class="font-serif text-lg font-bold text-charcoal">Nessuna pizza trovata</h3>
+            <h3 class="font-serif text-lg font-bold text-charcoal">Nessuna specialità trovata</h3>
             <p class="text-sm text-wood/70 mt-1">Prova a cambiare filtro o a cercare un altro ingrediente.</p>
-            <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-terracotta text-white text-sm font-semibold rounded-full shadow-sm">
-                Mostra tutte le pizze
+            <button type="button" onclick="window.resetFilters && window.resetFilters()" class="mt-4 px-4 py-2 bg-terracotta text-white text-sm font-semibold rounded-full shadow-sm cursor-pointer">
+                Mostra tutto il menù
             </button>
         </div>
 
@@ -334,12 +347,44 @@
 
             <!-- Pulsante discreto Modalità Chef -->
             <button 
-                onclick="openChefModal()" 
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-wood hover:text-charcoal bg-cream/85 hover:bg-cream border border-white/80 shadow-xs transition-all"
+                type="button"
+                id="btn-footer-admin"
+                onclick="window.requestChefAccess && window.requestChefAccess()" 
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-wood hover:text-charcoal bg-cream/85 hover:bg-cream border border-white/80 shadow-xs transition-all cursor-pointer"
             >
                 <span>⚙️</span> Gestisci Menù
             </button>
         </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE ACCESSO PIN CHEF                                               -->
+    <!-- ===================================================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-parchment w-full max-w-xs rounded-3xl shadow-2xl border border-stone-200 p-6 text-center">
+            <span class="text-3xl block mb-2">🔐</span>
+            <h3 class="font-serif text-xl font-bold text-charcoal">Area Riservata Chef</h3>
+            <p class="text-xs text-wood/75 mt-1 mb-4">Inserisci il PIN per modificare il menù (predefinito: 1234)</p>
+            <form id="pin-form" onsubmit="window.verifyChefPin && window.verifyChefPin(event)" class="space-y-3">
+                <input 
+                    type="password" 
+                    id="pin-input" 
+                    inputmode="numeric" 
+                    maxlength="8" 
+                    placeholder="••••" 
+                    class="w-full text-center tracking-[0.4em] font-bold text-lg bg-cream border border-stone-300 rounded-xl py-2.5 px-4 focus:outline-none focus:border-terracotta"
+                >
+                <p id="pin-error" class="hidden text-xs text-red-600 font-semibold">PIN errato, riprova.</p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="window.closePinModal && window.closePinModal()" class="flex-1 py-2.5 rounded-xl bg-stone-200 text-charcoal text-xs font-bold cursor-pointer">
+                        Annulla
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-terracotta text-white text-xs font-bold shadow-sm cursor-pointer">
+                        Entra
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- ===================================================================== -->
@@ -354,9 +399,9 @@
                     <h2 class="font-serif text-lg font-bold flex items-center gap-2">
                         <span>👨‍🍳</span> Pannello Chef Nicola
                     </h2>
-                    <p class="text-xs text-stone-300">Modifica disponibilità, pizze e avvisi</p>
+                    <p class="text-xs text-stone-300">Modifica disponibilità, pizze, dolci e avvisi</p>
                 </div>
-                <button onclick="closeChefModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+                <button type="button" onclick="window.closeChefModal && window.closeChefModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -364,15 +409,18 @@
             </div>
 
             <!-- Tabs Navigazione Pannello Chef -->
-            <div class="flex border-b border-stone-200 bg-cream px-3 pt-2 gap-1 shrink-0">
-                <button onclick="switchChefTab('list')" id="tab-btn-list" class="chef-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-terracotta text-terracotta">
-                    🍕 Pizze & Disponibilità
+            <div class="flex border-b border-stone-200 bg-cream px-3 pt-2 gap-1 shrink-0 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="window.switchChefTab && window.switchChefTab('list')" id="tab-btn-list" class="chef-tab-btn whitespace-nowrap px-3 py-2 text-xs font-bold border-b-2 border-terracotta text-terracotta cursor-pointer">
+                    🍕 Menù & Disponibilità
                 </button>
-                <button onclick="switchChefTab('add')" id="tab-btn-add" class="chef-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-transparent text-wood/70 hover:text-charcoal">
+                <button type="button" onclick="window.switchChefTab && window.switchChefTab('add')" id="tab-btn-add" class="chef-tab-btn whitespace-nowrap px-3 py-2 text-xs font-bold border-b-2 border-transparent text-wood/70 hover:text-charcoal cursor-pointer">
                     ➕ Nuova / Modifica
                 </button>
-                <button onclick="switchChefTab('settings')" id="tab-btn-settings" class="chef-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-transparent text-wood/70 hover:text-charcoal">
+                <button type="button" onclick="window.switchChefTab && window.switchChefTab('settings')" id="tab-btn-settings" class="chef-tab-btn whitespace-nowrap px-3 py-2 text-xs font-bold border-b-2 border-transparent text-wood/70 hover:text-charcoal cursor-pointer">
                     📝 Avviso & Extra
+                </button>
+                <button type="button" onclick="window.switchChefTab && window.switchChefTab('cloud')" id="tab-btn-cloud" class="chef-tab-btn whitespace-nowrap px-3 py-2 text-xs font-bold border-b-2 border-transparent text-wood/70 hover:text-charcoal cursor-pointer">
+                    ☁️ Cloud & PIN
                 </button>
             </div>
 
@@ -382,27 +430,27 @@
                 <!-- TAB 1: LISTA PIZZE E SWITCH DISPONIBILITÀ -->
                 <div id="chef-tab-list" class="space-y-3">
                     <div class="flex items-center justify-between bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900">
-                        <span>Usa lo switch per nascondere temporaneamente le pizze esaurite stasera.</span>
+                        <span>Usa lo switch per segnare come "Esaurita" una pizza o un dolce stasera.</span>
                     </div>
                     <div id="chef-pizza-list" class="space-y-2.5">
                         <!-- Lista editabile generata via JS -->
                     </div>
                 </div>
 
-                <!-- TAB 2: AGGIUNGI O MODIFICA PIZZA -->
+                <!-- TAB 2: AGGIUNGI O MODIFICA PIZZA / DOLCE -->
                 <div id="chef-tab-add" class="hidden">
-                    <form id="pizza-form" onsubmit="savePizzaForm(event)" class="space-y-4">
+                    <form id="pizza-form" onsubmit="window.savePizzaForm && window.savePizzaForm(event)" class="space-y-4">
                         <input type="hidden" id="edit-pizza-id">
                         
                         <div class="flex items-center justify-between">
-                            <h3 id="form-title" class="font-serif text-base font-bold text-charcoal">Aggiungi Nuova Pizza / Fuori Menù</h3>
-                            <button type="button" id="cancel-edit-btn" onclick="resetPizzaForm()" class="hidden text-xs text-terracotta font-semibold underline">
+                            <h3 id="form-title" class="font-serif text-base font-bold text-charcoal">Aggiungi Nuova Specialità / Fuori Menù</h3>
+                            <button type="button" id="cancel-edit-btn" onclick="window.resetPizzaForm && window.resetPizzaForm()" class="hidden text-xs text-terracotta font-semibold underline cursor-pointer">
                                 Annulla modifica
                             </button>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-wood uppercase tracking-wider mb-1">Nome Pizza *</label>
+                            <label class="block text-xs font-bold text-wood uppercase tracking-wider mb-1">Nome Pizza o Dolce *</label>
                             <input type="text" id="form-name" required placeholder="Es. Tartufata del Bosco" class="w-full bg-cream border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
                         </div>
 
@@ -412,10 +460,10 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-wood uppercase tracking-wider mb-1">Base / Categoria Principale *</label>
+                            <label class="block text-xs font-bold text-wood uppercase tracking-wider mb-1">Categoria Principale *</label>
                             <select id="form-category" class="w-full bg-cream border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
-                                <option value="rossa">🍅 Rossa (con pomodoro)</option>
-                                <option value="bianca">🧀 Bianca (senza pomodoro)</option>
+                                <option value="rossa">🍅 Classica / Rossa (con pomodoro)</option>
+                                <option value="bianca">🧀 Speciale / Bianca (senza pomodoro)</option>
                                 <option value="dolce">🍫 Dolce</option>
                             </select>
                         </div>
@@ -440,11 +488,11 @@
 
                         <div>
                             <label class="block text-xs font-bold text-wood uppercase tracking-wider mb-1">Nota Chef / Allergeni (Opzionale)</label>
-                            <input type="text" id="form-note" placeholder="Es. Contiene crostacei / Tocco dello chef: miele e noci" class="w-full bg-cream border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
+                            <input type="text" id="form-note" placeholder="Es. Contiene frutta a guscio / Tocco dello chef: miele e noci" class="w-full bg-cream border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
                         </div>
 
-                        <button type="submit" class="w-full bg-terracotta hover:bg-tomato text-white font-bold py-3 rounded-xl shadow-md transition-colors text-sm">
-                            💾 Salva Pizza nel Menù
+                        <button type="submit" class="w-full bg-terracotta hover:bg-tomato text-white font-bold py-3 rounded-xl shadow-md transition-colors text-sm cursor-pointer">
+                            💾 Salva nel Menù
                         </button>
                     </form>
                 </div>
@@ -462,25 +510,79 @@
                         <p class="text-[11px] text-wood/60 mt-1">Es: Bufala, Crudo, Salame piccante, Gorgonzola...</p>
                     </div>
 
-                    <button onclick="saveGeneralSettings()" class="w-full bg-charcoal hover:bg-wood text-white font-bold py-3 rounded-xl shadow-sm transition-colors text-sm">
+                    <button type="button" onclick="window.saveGeneralSettings && window.saveGeneralSettings()" class="w-full bg-charcoal hover:bg-wood text-white font-bold py-3 rounded-xl shadow-sm transition-colors text-sm cursor-pointer">
                         ✅ Aggiorna Avviso ed Extra
                     </button>
 
                     <div class="pt-4 border-t border-stone-200">
                         <h4 class="text-xs font-bold text-wood uppercase tracking-wider mb-2">Zona Ripristino</h4>
                         <div id="reset-confirm-box" class="bg-red-50 border border-red-200 rounded-xl p-3.5">
-                            <p class="text-xs text-red-900 mb-2.5">Vuoi cancellare tutte le modifiche personalizzate e tornare alle 15 pizze originali di Chef Nicola?</p>
-                            <button id="btn-reset-step1" onclick="showResetConfirm()" class="px-3.5 py-2 bg-white border border-red-300 text-red-700 font-semibold rounded-lg text-xs hover:bg-red-100 transition-colors">
+                            <p class="text-xs text-red-900 mb-2.5">Vuoi cancellare tutte le modifiche personalizzate e tornare alle 18 specialità originali di Chef Nicola (incluse le 15 pizze e i 3 nuovi dolci)?</p>
+                            <button type="button" id="btn-reset-step1" onclick="window.showResetConfirm && window.showResetConfirm()" class="px-3.5 py-2 bg-white border border-red-300 text-red-700 font-semibold rounded-lg text-xs hover:bg-red-100 transition-colors cursor-pointer">
                                 🔄 Ripristina menù originale
                             </button>
                             <div id="btn-reset-step2" class="hidden flex items-center gap-2 mt-2">
-                                <button onclick="executeResetMenu()" class="px-3.5 py-2 bg-red-600 text-white font-bold rounded-lg text-xs hover:bg-red-700">
+                                <button type="button" onclick="window.executeResetMenu && window.executeResetMenu()" class="px-3.5 py-2 bg-red-600 text-white font-bold rounded-lg text-xs hover:bg-red-700 cursor-pointer">
                                     Sì, conferma ripristino
                                 </button>
-                                <button onclick="cancelResetConfirm()" class="px-3 py-2 bg-stone-200 text-charcoal font-semibold rounded-lg text-xs">
+                                <button type="button" onclick="window.cancelResetConfirm && window.cancelResetConfirm()" class="px-3.5 py-2 bg-stone-200 text-charcoal font-semibold rounded-lg text-xs cursor-pointer">
                                     Annulla
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: CONFIGURAZIONE FIREBASE LIVE CLOUD & SICUREZZA PIN -->
+                <div id="chef-tab-cloud" class="hidden space-y-5">
+                    <!-- Sezione PIN Sicurezza -->
+                    <div class="bg-cream border border-stone-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-serif text-sm font-bold text-charcoal">🔐 Protezione con PIN</h4>
+                                <p class="text-[11px] text-wood/70">Evita che gli ospiti modifichino il menù</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settings-pin-enabled" class="sr-only peer">
+                                <div class="w-10 h-6 bg-stone-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-basil"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-wood uppercase tracking-wider mb-1">Codice PIN (es. 1234)</label>
+                            <input type="text" id="settings-pin-code" inputmode="numeric" maxlength="8" placeholder="1234" class="w-full bg-parchment border border-stone-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-terracotta">
+                        </div>
+                        <button type="button" onclick="window.savePinSettings && window.savePinSettings()" class="w-full bg-charcoal hover:bg-wood text-white font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer">
+                            💾 Salva Impostazioni PIN
+                        </button>
+                    </div>
+
+                    <!-- Sezione Firebase Firestore -->
+                    <div class="bg-cream border border-stone-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-serif text-sm font-bold text-charcoal">☁️ Sincronizzazione Firebase</h4>
+                            <span id="cloud-tab-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-wood">Non configurato</span>
+                        </div>
+                        <p class="text-xs text-wood/80 leading-relaxed">
+                            Incolla qui la configurazione JSON o il blocco <code class="bg-stone-200/70 px-1 rounded">firebaseConfig</code> del tuo progetto Firebase Firestore per sincronizzare il menù in tempo reale su tutti i telefoni.
+                        </p>
+                        <div>
+                            <label class="block text-[11px] font-bold text-wood uppercase tracking-wider mb-1">Configurazione Firebase (JSON o JS)</label>
+                            <textarea id="firebase-config-input" rows="5" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "tuo-progetto.firebaseapp.com",
+  "projectId": "tuo-progetto",
+  "storageBucket": "tuo-progetto.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abc..."
+}' class="w-full bg-parchment border border-stone-300 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-terracotta"></textarea>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="window.saveFirebaseConfigFromUI && window.saveFirebaseConfigFromUI()" class="flex-1 bg-basil hover:opacity-90 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition-opacity cursor-pointer">
+                                🔗 Collega Firebase
+                            </button>
+                            <button type="button" onclick="window.disconnectFirebaseFromUI && window.disconnectFirebaseFromUI()" class="px-3 py-2.5 bg-stone-200 hover:bg-stone-300 text-charcoal font-semibold rounded-xl text-xs cursor-pointer">
+                                Scollega
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -495,657 +597,995 @@
         <span id="toast-msg">Modifica salvata!</span>
     </div>
 
-    <!-- JAVASCRIPT LOGICA APPLICAZIONE -->
+    <!-- ===================================================================== -->
+    <!-- LOGICA JAVASCRIPT COMPLETA E PROTETTA DA ERRORI                       -->
+    <!-- ===================================================================== -->
     <script>
-        // Chiave per il salvataggio locale nel browser
-        const STORAGE_KEY = 'chef_nicola_menu_v1';
+        (function() {
+            // =================================================================
+            // 1. CONFIGURAZIONE FIREBASE FIRESTORE
+            // =================================================================
+            const DEFAULT_FIREBASE_CONFIG = {
+                apiKey: "INSERISCI_QUI_API_KEY",
+                authDomain: "INSERISCI_QUI_AUTH_DOMAIN",
+                projectId: "INSERISCI_QUI_PROJECT_ID",
+                storageBucket: "INSERISCI_QUI_STORAGE_BUCKET",
+                messagingSenderId: "INSERISCI_QUI_MESSAGING_SENDER_ID",
+                appId: "INSERISCI_QUI_APP_ID"
+            };
 
-        // Dati predefiniti richiesti dall'utente
-        const DEFAULT_DATA = {
-            bannerText: "Benvenuti! Tutte le pizze sono stese a mano e cotte al momento nel forno a legna 🔥",
-            extras: [
-                "Mozzarella di Bufala",
-                "Prosciutto Crudo",
-                "Salame Piccante",
-                "Gorgonzola",
-                "Funghi Champignon",
-                "Cipolla Rossa",
-                "Olive Nere",
-                "Rucola",
-                "Patate al forno",
-                "Scaglie di Parmigiano"
-            ],
-            pizzas: [
-                {
-                    id: 1,
-                    name: "Margherita",
-                    ingredients: "Pomodoro San Marzano, fior di latte, basilico fresco, olio extravergine d'oliva.",
-                    category: "rossa",
-                    vegetarian: true,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 2,
-                    name: "Bufala",
-                    ingredients: "Pomodoro San Marzano, mozzarella di bufala campana DOP, basilico fresco, olio EVO.",
-                    category: "rossa",
-                    vegetarian: true,
-                    spicy: false,
-                    recommended: true,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 3,
-                    name: "Scamorza e Crudo",
-                    ingredients: "Fior di latte, scamorza affumicata filante, prosciutto crudo stagionato aggiunto in uscita.",
-                    category: "bianca",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 4,
-                    name: "Cocktail",
-                    ingredients: "Base bianca con fior di latte, foglia di lattuga fresca croccante con all'interno gamberetti in salsa rosa.",
-                    category: "bianca",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: true,
-                    note: "Speciale della casa • Allergeni: glutine, latticini, crostacei, uova.",
-                    available: true
-                },
-                {
-                    id: 5,
-                    name: "Würstel",
-                    ingredients: "Pomodoro, fior di latte, rondelle di würstel.",
-                    category: "rossa",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Un classico amato da grandi e piccini • Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 6,
-                    name: "Speck e Brie",
-                    ingredients: "Fior di latte, formaggio Brie cremoso fuso, speck dell'Alto Adige.",
-                    category: "bianca",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 7,
-                    name: "Mele e Zola",
-                    ingredients: "Fior di latte, gorgonzola dolce DOP, fettine sottili di mela fresca.",
-                    category: "bianca",
-                    vegetarian: true,
-                    spicy: false,
-                    recommended: true,
-                    note: "Tocco dello chef: filo di miele e gherigli di noce su richiesta • Allergeni: glutine, latticini, frutta a guscio.",
-                    available: true
-                },
-                {
-                    id: 8,
-                    name: "Salsiccia e Patate",
-                    ingredients: "Fior di latte, salsiccia fresca sbriciolata, patate al forno profumate al rosmarino.",
-                    category: "bianca",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 9,
-                    name: "Funghi e Cotto",
-                    ingredients: "Pomodoro, fior di latte, prosciutto cotto selezionato, funghi champignon trifolati.",
-                    category: "rossa",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 10,
-                    name: "Salame Piccante",
-                    ingredients: "Pomodoro, fior di latte, salame piccante tipo spianata calabra.",
-                    category: "rossa",
-                    vegetarian: false,
-                    spicy: true,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 11,
-                    name: "Carciofini, Cotto e Funghi",
-                    ingredients: "Pomodoro, fior di latte, prosciutto cotto, funghi champignon, spicchi di carciofini.",
-                    category: "rossa",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 12,
-                    name: "Tonno e Cipolle",
-                    ingredients: "Pomodoro, fior di latte, filetti di tonno, cipolla rossa dolce affettata fine.",
-                    category: "rossa",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini, pesce.",
-                    available: true
-                },
-                {
-                    id: 13,
-                    name: "Peperoni e Salsiccia",
-                    ingredients: "Pomodoro, fior di latte, salsiccia fresca, peperoni arrostiti saporiti.",
-                    category: "rossa",
-                    vegetarian: false,
-                    spicy: false,
-                    recommended: false,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 14,
-                    name: "Parmigiana",
-                    ingredients: "Pomodoro, fior di latte, melanzane dorate, scaglie di Parmigiano Reggiano, basilico fresco.",
-                    category: "rossa",
-                    vegetarian: true,
-                    spicy: false,
-                    recommended: true,
-                    note: "Allergeni: glutine, latticini.",
-                    available: true
-                },
-                {
-                    id: 15,
-                    name: "Pizza Nutella",
-                    ingredients: "Base soffice e fragrante cotta nel forno a legna, farcita generosamente con Nutella e spolverata di zucchero a velo.",
-                    category: "dolce",
-                    vegetarian: true,
-                    spicy: false,
-                    recommended: false,
-                    note: "Ideale da condividere a fine serata • Allergeni: glutine, latticini, nocciole, soia.",
-                    available: true
-                }
-            ]
-        };
+            const FIRESTORE_COLLECTION = 'pizzeria_chef_nicola';
+            const FIRESTORE_DOC_ID = 'menu_attivo';
 
-        // Stato dell'applicazione
-        let appState = loadState();
-        let currentFilter = 'all';
-        let searchQuery = '';
+            const STORAGE_KEY = 'chef_nicola_menu_v2';
+            const FB_CONFIG_STORAGE_KEY = 'chef_nicola_firebase_cfg_v1';
 
-        // Carica da localStorage o usa i dati predefiniti
-        function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    return JSON.parse(saved);
-                }
-            } catch (e) {
-                console.error("Errore lettura localStorage:", e);
+            let firestoreDb = null;
+            let unsubscribeSnapshot = null;
+            let isCloudConnected = false;
+
+            // =================================================================
+            // 2. DATI PREDEFINITI DEL MENÙ (15 PIZZE + 3 DOLCI ARTIGIANALI)
+            // =================================================================
+            const DEFAULT_DATA = {
+                pinEnabled: true,
+                pinCode: "1234",
+                bannerText: "Benvenuti! Tutte le pizze sono stese a mano e cotte al momento nel forno a legna 🔥",
+                extras: [
+                    "Mozzarella di Bufala",
+                    "Prosciutto Crudo",
+                    "Salame Piccante",
+                    "Gorgonzola",
+                    "Funghi Champignon",
+                    "Cipolla Rossa",
+                    "Olive Nere",
+                    "Rucola",
+                    "Patate al forno",
+                    "Scaglie di Parmigiano"
+                ],
+                pizzas: [
+                    {
+                        id: 1,
+                        name: "Margherita",
+                        ingredients: "Pomodoro San Marzano, fior di latte, basilico fresco, olio extravergine d'oliva.",
+                        category: "rossa",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 2,
+                        name: "Bufala",
+                        ingredients: "Pomodoro San Marzano, mozzarella di bufala campana DOP, basilico fresco, olio EVO.",
+                        category: "rossa",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: true,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 3,
+                        name: "Scamorza e Crudo",
+                        ingredients: "Fior di latte, scamorza affumicata filante, prosciutto crudo stagionato aggiunto in uscita.",
+                        category: "bianca",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 4,
+                        name: "Cocktail",
+                        ingredients: "Base bianca con fior di latte, foglia di lattuga fresca croccante con all'interno gamberetti in salsa rosa.",
+                        category: "bianca",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: true,
+                        note: "Speciale della casa • Allergeni: glutine, latticini, crostacei, uova.",
+                        available: true
+                    },
+                    {
+                        id: 5,
+                        name: "Würstel",
+                        ingredients: "Pomodoro, fior di latte, rondelle di würstel.",
+                        category: "rossa",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Un classico amato da grandi e piccini • Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 6,
+                        name: "Speck e Brie",
+                        ingredients: "Fior di latte, formaggio Brie cremoso fuso, speck dell'Alto Adige.",
+                        category: "bianca",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 7,
+                        name: "Mele e Zola",
+                        ingredients: "Fior di latte, gorgonzola dolce DOP, fettine sottili di mela fresca.",
+                        category: "bianca",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: true,
+                        note: "Tocco dello chef: filo di miele e gherigli di noce su richiesta • Allergeni: glutine, latticini, frutta a guscio.",
+                        available: true
+                    },
+                    {
+                        id: 8,
+                        name: "Salsiccia e Patate",
+                        ingredients: "Fior di latte, salsiccia fresca sbriciolata, patate al forno profumate al rosmarino.",
+                        category: "bianca",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 9,
+                        name: "Funghi e Cotto",
+                        ingredients: "Pomodoro, fior di latte, prosciutto cotto selezionato, funghi champignon trifolati.",
+                        category: "rossa",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 10,
+                        name: "Salame Piccante",
+                        ingredients: "Pomodoro, fior di latte, salame piccante tipo spianata calabra.",
+                        category: "rossa",
+                        vegetarian: false,
+                        spicy: true,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 11,
+                        name: "Carciofini, Cotto e Funghi",
+                        ingredients: "Pomodoro, fior di latte, prosciutto cotto, funghi champignon, spicchi di carciofini.",
+                        category: "rossa",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 12,
+                        name: "Tonno e Cipolle",
+                        ingredients: "Pomodoro, fior di latte, filetti di tonno, cipolla rossa dolce affettata fine.",
+                        category: "rossa",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini, pesce.",
+                        available: true
+                    },
+                    {
+                        id: 13,
+                        name: "Peperoni e Salsiccia",
+                        ingredients: "Pomodoro, fior di latte, salsiccia fresca, peperoni arrostiti saporiti.",
+                        category: "rossa",
+                        vegetarian: false,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 14,
+                        name: "Parmigiana",
+                        ingredients: "Pomodoro, fior di latte, melanzane dorate, scaglie di Parmigiano Reggiano, basilico fresco.",
+                        category: "rossa",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: true,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 15,
+                        name: "Pizza Nutella",
+                        ingredients: "Base soffice e fragrante cotta nel forno a legna, farcita generosamente con Nutella e spolverata di zucchero a velo.",
+                        category: "dolce",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: false,
+                        note: "Ideale da condividere a fine serata • Allergeni: glutine, latticini, nocciole, soia.",
+                        available: true
+                    },
+                    {
+                        id: 16,
+                        name: "Tiramisù",
+                        ingredients: "Savoiardi inzuppati nel caffè, crema al mascarpone artigianale e cacao amaro.",
+                        category: "dolce",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: true,
+                        note: "Preparato in casa • Allergeni: glutine, uova, latticini.",
+                        available: true
+                    },
+                    {
+                        id: 17,
+                        name: "Cheesecake al Cioccolato",
+                        ingredients: "Base croccante di biscotto, crema morbida al formaggio e ganache al cioccolato fondente.",
+                        category: "dolce",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini, soia.",
+                        available: true
+                    },
+                    {
+                        id: 18,
+                        name: "Cheesecake ai Frutti di Bosco",
+                        ingredients: "Base di biscotto, crema vellutata e salsa ai frutti di bosco.",
+                        category: "dolce",
+                        vegetarian: true,
+                        spicy: false,
+                        recommended: false,
+                        note: "Allergeni: glutine, latticini.",
+                        available: true
+                    }
+                ]
+            };
+
+            function cloneDefaultData() {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
             }
-            return JSON.parse(JSON.stringify(DEFAULT_DATA));
-        }
 
-        // Salva su localStorage
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                console.error("Errore salvataggio localStorage:", e);
+            let appState = loadLocalState();
+            let currentFilter = 'all';
+            let searchQuery = '';
+
+            // =================================================================
+            // 3. GESTIONE STATO LOCALE E CLOUD
+            // =================================================================
+            function loadLocalState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && Array.isArray(parsed.pizzas)) {
+                            return Object.assign(cloneDefaultData(), parsed);
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Errore lettura localStorage:", e);
+                }
+                return cloneDefaultData();
             }
-        }
 
-        // Inizializzazione al caricamento pagina
-        document.addEventListener('DOMContentLoaded', () => {
-            renderAll();
-            setupEventListeners();
-        });
+            function saveLocalOnly() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (e) {
+                    console.warn("Errore salvataggio localStorage:", e);
+                }
+            }
 
-        // Transizione fluida dalla pagina iniziale al menù
-        function enterMenu() {
-            const landing = document.getElementById('landing-screen');
-            const menuApp = document.getElementById('menu-app');
+            async function saveState() {
+                saveLocalOnly();
+                if (isCloudConnected && firestoreDb) {
+                    try {
+                        await firestoreDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).set(appState);
+                    } catch (err) {
+                        console.error("Errore salvataggio su Firebase:", err);
+                        showToast("Salvato in locale (errore sincronizzazione cloud)", "⚠️");
+                    }
+                }
+            }
 
-            landing.classList.add('opacity-0', '-translate-y-6', 'pointer-events-none');
-            menuApp.classList.remove('opacity-0');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            function getActiveFirebaseConfig() {
+                try {
+                    const savedCfg = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+                    if (savedCfg) {
+                        const parsed = JSON.parse(savedCfg);
+                        if (parsed && parsed.apiKey && parsed.projectId) {
+                            return parsed;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Configurazione Firebase locale non valida:", e);
+                }
 
-            setTimeout(() => {
-                landing.classList.add('hidden');
-            }, 650);
-        }
+                if (
+                    DEFAULT_FIREBASE_CONFIG &&
+                    DEFAULT_FIREBASE_CONFIG.apiKey &&
+                    !DEFAULT_FIREBASE_CONFIG.apiKey.includes("INSERISCI_QUI") &&
+                    DEFAULT_FIREBASE_CONFIG.projectId &&
+                    !DEFAULT_FIREBASE_CONFIG.projectId.includes("INSERISCI_QUI")
+                ) {
+                    return DEFAULT_FIREBASE_CONFIG;
+                }
+                return null;
+            }
 
-        // Torna alla schermata iniziale
-        function backToHome() {
-            const landing = document.getElementById('landing-screen');
-            const menuApp = document.getElementById('menu-app');
+            function updateSyncUI(connected, labelText) {
+                isCloudConnected = connected;
+                const badge = document.getElementById('sync-status-badge');
+                const tabStatus = document.getElementById('cloud-tab-status');
 
-            landing.classList.remove('hidden');
-            // Forza un reflow per attivare la transizione CSS
-            void landing.offsetWidth;
-            landing.classList.remove('opacity-0', '-translate-y-6', 'pointer-events-none');
-            menuApp.classList.add('opacity-0');
-        }
+                if (badge) {
+                    if (connected) {
+                        badge.innerHTML = '🟢 Live Cloud';
+                        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md text-emerald-200 text-[10px] font-semibold tracking-wide border border-emerald-400/30';
+                    } else {
+                        badge.innerHTML = labelText || '⚪ Modalità Locale';
+                        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md text-amber-100/90 text-[10px] font-semibold tracking-wide border border-white/10';
+                    }
+                }
 
-        // Configura gli ascoltatori di eventi
-        function setupEventListeners() {
-            // Filtri pillola
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => {
-                        b.classList.remove('bg-charcoal', 'text-cream', 'shadow-sm');
-                        b.classList.add('bg-cream', 'text-wood', 'border', 'border-stone-200');
+                if (tabStatus) {
+                    if (connected) {
+                        tabStatus.textContent = 'Connesso (Real-Time)';
+                        tabStatus.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                    } else {
+                        tabStatus.textContent = labelText || 'Non configurato';
+                        tabStatus.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-wood';
+                    }
+                }
+            }
+
+            async function initFirebaseSync() {
+                const config = getActiveFirebaseConfig();
+                if (!config || typeof firebase === 'undefined') {
+                    updateSyncUI(false, '⚪ Modalità Locale');
+                    return;
+                }
+
+                try {
+                    if (unsubscribeSnapshot) {
+                        unsubscribeSnapshot();
+                        unsubscribeSnapshot = null;
+                    }
+
+                    let fbApp;
+                    if (firebase.apps && firebase.apps.length > 0) {
+                        fbApp = firebase.app();
+                    } else {
+                        fbApp = firebase.initializeApp(config);
+                    }
+
+                    firestoreDb = firebase.firestore(fbApp);
+                    const docRef = firestoreDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID);
+
+                    const initialSnap = await docRef.get();
+                    if (!initialSnap.exists) {
+                        await docRef.set(appState);
+                    }
+
+                    unsubscribeSnapshot = docRef.onSnapshot((docSnap) => {
+                        updateSyncUI(true);
+                        if (docSnap.exists) {
+                            const cloudData = docSnap.data();
+                            if (cloudData && Array.isArray(cloudData.pizzas)) {
+                                appState = Object.assign(cloneDefaultData(), cloudData);
+                                saveLocalOnly();
+                                renderAll();
+                                const chefModal = document.getElementById('chef-modal');
+                                if (chefModal && !chefModal.classList.contains('hidden')) {
+                                    renderChefPizzaList();
+                                }
+                            }
+                        }
+                    }, (error) => {
+                        console.error("Errore listener Firebase:", error);
+                        updateSyncUI(false, '⚠️ Errore Cloud');
                     });
-                    btn.classList.remove('bg-cream', 'text-wood', 'border', 'border-stone-200');
-                    btn.classList.add('bg-charcoal', 'text-cream', 'shadow-sm');
-                    
-                    currentFilter = btn.dataset.filter;
-                    renderMenu();
+                } catch (err) {
+                    console.error("Errore inizializzazione Firebase:", err);
+                    updateSyncUI(false, '⚠️ Config Errata');
+                }
+            }
+
+            // =================================================================
+            // 4. NAVIGAZIONE COPERTINA <-> MENÙ (PROTETTA E AFFIDABILE)
+            // =================================================================
+            window.enterMenu = function() {
+                const landing = document.getElementById('landing-screen');
+                const menuApp = document.getElementById('menu-app');
+                if (!landing || !menuApp) return;
+
+                // Mostra immediatamente il contenitore del menù e nasconde la copertina
+                landing.style.opacity = '0';
+                landing.style.pointerEvents = 'none';
+                menuApp.classList.remove('hidden');
+
+                setTimeout(function() {
+                    landing.classList.add('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 300);
+            };
+
+            window.backToHome = function() {
+                const landing = document.getElementById('landing-screen');
+                const menuApp = document.getElementById('menu-app');
+                if (!landing || !menuApp) return;
+
+                landing.classList.remove('hidden');
+                landing.style.pointerEvents = 'auto';
+                // Forza reflow per transizione fluida
+                void landing.offsetWidth;
+                landing.style.opacity = '1';
+
+                setTimeout(function() {
+                    menuApp.classList.add('hidden');
+                }, 300);
+            };
+
+            // =================================================================
+            // 5. RENDERING MENÙ, RICERCA E FILTRI
+            // =================================================================
+            function escapeHTML(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function renderBanner() {
+                const bannerEl = document.getElementById('welcome-banner-text');
+                if (bannerEl) {
+                    bannerEl.textContent = appState.bannerText || DEFAULT_DATA.bannerText;
+                }
+            }
+
+            function renderExtras() {
+                const container = document.getElementById('extras-container');
+                if (!container) return;
+                const extras = Array.isArray(appState.extras) ? appState.extras : [];
+                container.innerHTML = extras.map(function(item) {
+                    return '<span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-parchment text-wood border border-stone-200/90 shadow-2xs">+ ' + escapeHTML(item) + '</span>';
+                }).join('');
+            }
+
+            function renderMenu() {
+                const listEl = document.getElementById('menu-list');
+                const emptyEl = document.getElementById('empty-state');
+                const countBadge = document.getElementById('pizza-count');
+                const sectionTitle = document.getElementById('section-title');
+                if (!listEl) return;
+
+                const query = searchQuery.trim().toLowerCase();
+
+                const filtered = appState.pizzas.filter(function(item) {
+                    // Filtro categoria
+                    if (currentFilter === 'rossa' && item.category !== 'rossa') return false;
+                    if (currentFilter === 'bianca' && item.category !== 'bianca') return false;
+                    if (currentFilter === 'dolce' && item.category !== 'dolce') return false;
+                    if (currentFilter === 'vegetariana' && !item.vegetarian) return false;
+                    if (currentFilter === 'piccante' && !item.spicy) return false;
+
+                    // Filtro ricerca testuale
+                    if (query) {
+                        const hay = (item.name + ' ' + item.ingredients + ' ' + (item.note || '')).toLowerCase();
+                        if (!hay.includes(query)) return false;
+                    }
+                    return true;
                 });
-            });
 
-            // Ricerca testuale
-            const searchInput = document.getElementById('search-input');
-            const clearBtn = document.getElementById('clear-search');
+                // Titolo sezione dinamico
+                const titles = {
+                    all: 'Le Nostre Specialità',
+                    rossa: 'Pizze Classiche (Rosse)',
+                    bianca: 'Pizze Speciali (Bianche)',
+                    vegetariana: 'Proposte Vegetariane',
+                    piccante: 'Pizze Piccanti',
+                    dolce: 'I Nostri Dolci'
+                };
+                if (sectionTitle) {
+                    sectionTitle.textContent = titles[currentFilter] || 'Le Nostre Specialità';
+                }
 
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value.trim().toLowerCase();
-                clearBtn.classList.toggle('hidden', searchQuery === '');
+                if (countBadge) {
+                    const label = currentFilter === 'dolce'
+                        ? (filtered.length === 1 ? 'dolce' : 'dolci')
+                        : (filtered.length === 1 ? 'specialità' : 'specialità');
+                    countBadge.textContent = filtered.length + ' ' + label;
+                }
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '';
+                    if (emptyEl) emptyEl.classList.remove('hidden');
+                    return;
+                }
+
+                if (emptyEl) emptyEl.classList.add('hidden');
+
+                listEl.innerHTML = filtered.map(function(pizza) {
+                    const isAvail = pizza.available !== false;
+
+                    let baseBadge = '';
+                    if (pizza.category === 'rossa') {
+                        baseBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-terracotta border border-red-200/70">🍅 Rossa</span>';
+                    } else if (pizza.category === 'bianca') {
+                        baseBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">🧀 Bianca</span>';
+                    } else if (pizza.category === 'dolce') {
+                        baseBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-amber-900 border border-amber-300/70">🍫 Dolce</span>';
+                    }
+
+                    const recBadge = pizza.recommended
+                        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80">⭐ Consigliata</span>'
+                        : '';
+
+                    const vegBadge = pizza.vegetarian
+                        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-basil border border-emerald-200/80">🌿 Vegetariana</span>'
+                        : '';
+
+                    const spicyBadge = pizza.spicy
+                        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">🌶️ Piccante</span>'
+                        : '';
+
+                    const soldOutBadge = !isAvail
+                        ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-800 text-white uppercase tracking-wider">Esaurita</span>'
+                        : '';
+
+                    const noteHtml = pizza.note
+                        ? '<p class="text-[11px] text-wood/65 italic mt-2 pt-2 border-t border-stone-200/60">' + escapeHTML(pizza.note) + '</p>'
+                        : '';
+
+                    return (
+                        '<article class="pizza-card rounded-3xl p-4 sm:p-5 ' + (!isAvail ? 'opacity-60 grayscale-[35%]' : '') + '">' +
+                            '<div class="flex items-start justify-between gap-2">' +
+                                '<h3 class="font-serif text-lg sm:text-xl font-bold text-charcoal leading-snug">' +
+                                    escapeHTML(pizza.name) +
+                                '</h3>' +
+                                soldOutBadge +
+                            '</div>' +
+                            '<p class="text-sm text-wood/90 mt-1.5 leading-relaxed">' +
+                                escapeHTML(pizza.ingredients) +
+                            '</p>' +
+                            '<div class="flex flex-wrap items-center gap-1.5 mt-3">' +
+                                baseBadge +
+                                recBadge +
+                                vegBadge +
+                                spicyBadge +
+                            '</div>' +
+                            noteHtml +
+                        '</article>'
+                    );
+                }).join('');
+            }
+
+            function renderAll() {
+                renderBanner();
                 renderMenu();
-            });
+                renderExtras();
+            }
 
-            clearBtn.addEventListener('click', () => {
-                searchInput.value = '';
+            window.resetFilters = function() {
+                currentFilter = 'all';
                 searchQuery = '';
-                clearBtn.classList.add('hidden');
+                const searchInput = document.getElementById('search-input');
+                const clearBtn = document.getElementById('clear-search');
+                if (searchInput) searchInput.value = '';
+                if (clearBtn) clearBtn.classList.add('hidden');
+
+                document.querySelectorAll('.filter-btn').forEach(function(btn) {
+                    const isAll = btn.getAttribute('data-filter') === 'all';
+                    if (isAll) {
+                        btn.classList.add('active', 'bg-charcoal', 'text-cream', 'shadow-sm');
+                        btn.classList.remove('bg-cream', 'text-wood', 'border', 'border-stone-200');
+                    } else {
+                        btn.classList.remove('active', 'bg-charcoal', 'text-cream', 'shadow-sm');
+                        btn.classList.add('bg-cream', 'text-wood', 'border', 'border-stone-200');
+                    }
+                });
                 renderMenu();
-            });
-        }
+            };
 
-        function resetFilters() {
-            currentFilter = 'all';
-            searchQuery = '';
-            document.getElementById('search-input').value = '';
-            document.getElementById('clear-search').classList.add('hidden');
-            
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            filterBtns.forEach(b => {
-                if (b.dataset.filter === 'all') {
-                    b.classList.remove('bg-cream', 'text-wood', 'border', 'border-stone-200');
-                    b.classList.add('bg-charcoal', 'text-cream', 'shadow-sm');
+            // =================================================================
+            // 6. PANNELLO AMMINISTRATIVO CHEF & PIN
+            // =================================================================
+            window.requestChefAccess = function() {
+                if (appState.pinEnabled) {
+                    const pinModal = document.getElementById('pin-modal');
+                    const pinInput = document.getElementById('pin-input');
+                    const pinError = document.getElementById('pin-error');
+                    if (pinInput) pinInput.value = '';
+                    if (pinError) pinError.classList.add('hidden');
+                    if (pinModal) {
+                        pinModal.classList.remove('hidden');
+                        setTimeout(function() { if (pinInput) pinInput.focus(); }, 100);
+                    }
                 } else {
-                    b.classList.remove('bg-charcoal', 'text-cream', 'shadow-sm');
-                    b.classList.add('bg-cream', 'text-wood', 'border', 'border-stone-200');
+                    openChefModal();
                 }
-            });
-            renderMenu();
-        }
+            };
 
-        // Renderizza tutto il contenuto pubblico
-        function renderAll() {
-            document.getElementById('welcome-banner-text').textContent = appState.bannerText;
-            renderExtras();
-            renderMenu();
-        }
+            window.closePinModal = function() {
+                const pinModal = document.getElementById('pin-modal');
+                if (pinModal) pinModal.classList.add('hidden');
+            };
 
-        // Renderizza i tag degli extra
-        function renderExtras() {
-            const container = document.getElementById('extras-container');
-            container.innerHTML = appState.extras.map(extra => `
-                <span class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-parchment text-wood border border-stone-200/90">
-                    + ${escapeHTML(extra)}
-                </span>
-            `).join('');
-        }
+            window.verifyChefPin = function(e) {
+                if (e) e.preventDefault();
+                const pinInput = document.getElementById('pin-input');
+                const pinError = document.getElementById('pin-error');
+                const entered = pinInput ? pinInput.value.trim() : '';
+                const expected = String(appState.pinCode || '1234');
 
-        // Renderizza la lista delle pizze filtrate
-        function renderMenu() {
-            const listContainer = document.getElementById('menu-list');
-            const emptyState = document.getElementById('empty-state');
-            const countBadge = document.getElementById('pizza-count');
-            const sectionTitle = document.getElementById('section-title');
+                if (entered === expected) {
+                    window.closePinModal();
+                    openChefModal();
+                } else {
+                    if (pinError) pinError.classList.remove('hidden');
+                    if (pinInput) {
+                        pinInput.value = '';
+                        pinInput.focus();
+                    }
+                }
+            };
 
-            // Filtra solo le pizze disponibili (non esaurite)
-            let filtered = appState.pizzas.filter(p => p.available !== false);
+            function openChefModal() {
+                const modal = document.getElementById('chef-modal');
+                if (!modal) return;
 
-            // Applica filtro categoria/tag
-            if (currentFilter === 'rossa') {
-                filtered = filtered.filter(p => p.category === 'rossa');
-                sectionTitle.textContent = "Le Rosse";
-            } else if (currentFilter === 'bianca') {
-                filtered = filtered.filter(p => p.category === 'bianca');
-                sectionTitle.textContent = "Le Bianche";
-            } else if (currentFilter === 'vegetariana') {
-                filtered = filtered.filter(p => p.vegetarian);
-                sectionTitle.textContent = "Le Vegetariane 🌿";
-            } else if (currentFilter === 'piccante') {
-                filtered = filtered.filter(p => p.spicy);
-                sectionTitle.textContent = "Le Piccanti 🌶️";
-            } else if (currentFilter === 'dolce') {
-                filtered = filtered.filter(p => p.category === 'dolce');
-                sectionTitle.textContent = "Le Dolci 🍫";
-            } else {
-                sectionTitle.textContent = "Le Nostre Pizze";
-            }
+                // Popola impostazioni correnti
+                const bannerInput = document.getElementById('settings-banner');
+                const extrasInput = document.getElementById('settings-extras');
+                const pinEnabledInput = document.getElementById('settings-pin-enabled');
+                const pinCodeInput = document.getElementById('settings-pin-code');
+                const fbInput = document.getElementById('firebase-config-input');
 
-            // Applica ricerca testuale
-            if (searchQuery) {
-                filtered = filtered.filter(p => 
-                    p.name.toLowerCase().includes(searchQuery) || 
-                    p.ingredients.toLowerCase().includes(searchQuery) ||
-                    (p.note && p.note.toLowerCase().includes(searchQuery))
-                );
-            }
+                if (bannerInput) bannerInput.value = appState.bannerText || '';
+                if (extrasInput) extrasInput.value = (appState.extras || []).join(', ');
+                if (pinEnabledInput) pinEnabledInput.checked = !!appState.pinEnabled;
+                if (pinCodeInput) pinCodeInput.value = appState.pinCode || '1234';
 
-            // Aggiorna contatore
-            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'pizza' : 'pizze'}`;
-
-            // Mostra stato vuoto se necessario
-            if (filtered.length === 0) {
-                listContainer.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-
-            // Genera le card HTML
-            listContainer.innerHTML = filtered.map(pizza => {
-                // Badge base (Rossa / Bianca / Dolce)
-                let baseBadge = '';
-                if (pizza.category === 'rossa') {
-                    baseBadge = `<span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-terracotta/10 text-terracotta">Rossa</span>`;
-                } else if (pizza.category === 'bianca') {
-                    baseBadge = `<span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800">Bianca</span>`;
-                } else if (pizza.category === 'dolce') {
-                    baseBadge = `<span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-800 text-amber-200">🍫 Dolce</span>`;
+                const activeCfg = getActiveFirebaseConfig();
+                if (fbInput) {
+                    fbInput.value = activeCfg ? JSON.stringify(activeCfg, null, 2) : '';
                 }
 
-                // Icone badge extra
-                let icons = '';
-                if (pizza.recommended) icons += `<span title="Consigliata dallo Chef" class="text-sm bg-amber-100 border border-amber-300/60 px-1.5 py-0.5 rounded-lg">⭐</span>`;
-                if (pizza.vegetarian) icons += `<span title="Vegetariana" class="text-sm bg-basil/10 border border-basil/20 px-1.5 py-0.5 rounded-lg">🌿</span>`;
-                if (pizza.spicy) icons += `<span title="Piccante" class="text-sm bg-red-100 border border-red-300/60 px-1.5 py-0.5 rounded-lg">🌶️</span>`;
+                renderChefPizzaList();
+                window.switchChefTab('list');
+                modal.classList.remove('hidden');
+            }
 
-                return `
-                    <article class="pizza-card rounded-2xl p-4 sm:p-5 relative">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap mb-1">
-                                    ${baseBadge}
-                                    ${pizza.recommended ? '<span class="text-[11px] font-bold text-amber-700">Consigliata</span>' : ''}
-                                </div>
-                                <h3 class="font-serif text-xl font-bold text-charcoal leading-snug">
-                                    ${escapeHTML(pizza.name)}
-                                </h3>
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${icons}
-                            </div>
-                        </div>
+            window.closeChefModal = function() {
+                const modal = document.getElementById('chef-modal');
+                if (modal) modal.classList.add('hidden');
+            };
 
-                        <p class="text-sm text-wood/90 leading-relaxed mt-2">
-                            ${escapeHTML(pizza.ingredients)}
-                        </p>
+            window.switchChefTab = function(tabName) {
+                const tabs = ['list', 'add', 'settings', 'cloud'];
+                tabs.forEach(function(t) {
+                    const panel = document.getElementById('chef-tab-' + t);
+                    const btn = document.getElementById('tab-btn-' + t);
+                    if (panel) {
+                        if (t === tabName) panel.classList.remove('hidden');
+                        else panel.classList.add('hidden');
+                    }
+                    if (btn) {
+                        if (t === tabName) {
+                            btn.classList.add('border-terracotta', 'text-terracotta');
+                            btn.classList.remove('border-transparent', 'text-wood/70');
+                        } else {
+                            btn.classList.remove('border-terracotta', 'text-terracotta');
+                            btn.classList.add('border-transparent', 'text-wood/70');
+                        }
+                    }
+                });
+            };
 
-                        ${pizza.note ? `
-                            <p class="text-xs text-wood/65 italic mt-2.5 pt-2 border-t border-stone-200/70">
-                                ${escapeHTML(pizza.note)}
-                            </p>
-                        ` : ''}
-                    </article>
-                `;
-            }).join('');
-        }
+            function renderChefPizzaList() {
+                const container = document.getElementById('chef-pizza-list');
+                if (!container) return;
 
-        // =====================================================================
-        // FUNZIONI MODALITÀ CHEF (GESTIONE)
-        // =====================================================================
+                container.innerHTML = appState.pizzas.map(function(pizza) {
+                    const isAvail = pizza.available !== false;
+                    const catIcon = pizza.category === 'dolce' ? '🍫' : (pizza.category === 'bianca' ? '🧀' : '🍅');
+                    return (
+                        '<div class="flex items-center justify-between gap-2 bg-cream border border-stone-200 rounded-2xl p-3">' +
+                            '<div class="min-w-0 flex-1">' +
+                                '<div class="flex items-center gap-1.5">' +
+                                    '<span class="text-xs">' + catIcon + '</span>' +
+                                    '<p class="font-serif font-bold text-sm text-charcoal truncate ' + (!isAvail ? 'line-through text-wood/50' : '') + '">' +
+                                        escapeHTML(pizza.name) +
+                                    '</p>' +
+                                '</div>' +
+                                '<p class="text-[11px] text-wood/70 truncate">' + escapeHTML(pizza.ingredients) + '</p>' +
+                            '</div>' +
+                            '<div class="flex items-center gap-1.5 shrink-0">' +
+                                '<button type="button" onclick="window.editPizza && window.editPizza(' + pizza.id + ')" title="Modifica" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold cursor-pointer">✏️</button>' +
+                                '<button type="button" onclick="window.deletePizza && window.deletePizza(' + pizza.id + ')" title="Elimina" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer">🗑️</button>' +
+                                '<label class="relative inline-flex items-center cursor-pointer ml-1" title="' + (isAvail ? 'Disponibile' : 'Esaurita') + '">' +
+                                    '<input type="checkbox" ' + (isAvail ? 'checked' : '') + ' onchange="window.togglePizzaAvailability && window.togglePizzaAvailability(' + pizza.id + ')" class="sr-only peer">' +
+                                    '<div class="w-10 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-basil"></div>' +
+                                '</label>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
 
-        function openChefModal() {
-            document.getElementById('chef-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            switchChefTab('list');
-            renderChefPizzaList();
-            
-            // Popola impostazioni
-            document.getElementById('settings-banner').value = appState.bannerText;
-            document.getElementById('settings-extras').value = appState.extras.join(', ');
-            cancelResetConfirm();
-        }
+            window.togglePizzaAvailability = function(id) {
+                const pizza = appState.pizzas.find(function(p) { return p.id === id; });
+                if (pizza) {
+                    pizza.available = pizza.available === false ? true : false;
+                    saveState();
+                    renderChefPizzaList();
+                    renderMenu();
+                    showToast(pizza.available ? ('"' + pizza.name + '" di nuovo disponibile!') : ('"' + pizza.name + '" segnata come esaurita'), pizza.available ? '✅' : '🚫');
+                }
+            };
 
-        function closeChefModal() {
-            document.getElementById('chef-modal').classList.add('hidden');
-            document.body.style.overflow = '';
-            resetPizzaForm();
-        }
+            window.editPizza = function(id) {
+                const pizza = appState.pizzas.find(function(p) { return p.id === id; });
+                if (!pizza) return;
 
-        function switchChefTab(tabName) {
-            // Nascondi tutti i contenuti
-            ['list', 'add', 'settings'].forEach(t => {
-                document.getElementById(`chef-tab-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`tab-btn-${t}`);
-                btn.classList.remove('border-terracotta', 'text-terracotta');
-                btn.classList.add('border-transparent', 'text-wood/70');
-            });
+                document.getElementById('edit-pizza-id').value = pizza.id;
+                document.getElementById('form-name').value = pizza.name;
+                document.getElementById('form-ingredients').value = pizza.ingredients;
+                document.getElementById('form-category').value = pizza.category || 'rossa';
+                document.getElementById('form-recommended').checked = !!pizza.recommended;
+                document.getElementById('form-vegetarian').checked = !!pizza.vegetarian;
+                document.getElementById('form-spicy').checked = !!pizza.spicy;
+                document.getElementById('form-note').value = pizza.note || '';
 
-            // Mostra quello selezionato
-            document.getElementById(`chef-tab-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-            activeBtn.classList.remove('border-transparent', 'text-wood/70');
-            activeBtn.classList.add('border-terracotta', 'text-terracotta');
-        }
+                document.getElementById('form-title').textContent = 'Modifica: ' + pizza.name;
+                document.getElementById('cancel-edit-btn').classList.remove('hidden');
+                window.switchChefTab('add');
+            };
 
-        // Renderizza la lista nel pannello Chef
-        function renderChefPizzaList() {
-            const container = document.getElementById('chef-pizza-list');
-            container.innerHTML = appState.pizzas.map(pizza => {
-                const isAvail = pizza.available !== false;
-                return `
-                    <div class="flex items-center justify-between gap-3 bg-cream p-3 rounded-2xl border ${isAvail ? 'border-stone-200' : 'border-red-200 bg-red-50/40'}">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <span class="font-serif font-bold text-sm text-charcoal truncate ${!isAvail ? 'line-through opacity-50' : ''}">
-                                    ${escapeHTML(pizza.name)}
-                                </span>
-                                ${!isAvail ? '<span class="text-[10px] font-bold bg-red-100 text-red-700 px-1.5 py-0.5 rounded">Esaurita</span>' : ''}
-                            </div>
-                            <p class="text-xs text-wood/70 truncate mt-0.5">${escapeHTML(pizza.ingredients)}</p>
-                        </div>
+            window.resetPizzaForm = function() {
+                const form = document.getElementById('pizza-form');
+                if (form) form.reset();
+                document.getElementById('edit-pizza-id').value = '';
+                document.getElementById('form-title').textContent = 'Aggiungi Nuova Specialità / Fuori Menù';
+                document.getElementById('cancel-edit-btn').classList.add('hidden');
+            };
 
-                        <div class="flex items-center gap-2 shrink-0">
-                            <!-- Pulsante Modifica -->
-                            <button onclick="editPizza(${pizza.id})" title="Modifica pizza" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold">
-                                ✏️
-                            </button>
+            window.savePizzaForm = function(e) {
+                if (e) e.preventDefault();
+                const idVal = document.getElementById('edit-pizza-id').value;
+                const name = document.getElementById('form-name').value.trim();
+                const ingredients = document.getElementById('form-ingredients').value.trim();
+                const category = document.getElementById('form-category').value;
+                const recommended = document.getElementById('form-recommended').checked;
+                const vegetarian = document.getElementById('form-vegetarian').checked;
+                const spicy = document.getElementById('form-spicy').checked;
+                const note = document.getElementById('form-note').value.trim();
 
-                            <!-- Switch Disponibilità -->
-                            <label class="relative inline-flex items-center cursor-pointer" title="${isAvail ? 'Disponibile' : 'Esaurita'}">
-                                <input type="checkbox" ${isAvail ? 'checked' : ''} onchange="togglePizzaAvailability(${pizza.id})" class="sr-only peer">
-                                <div class="w-10 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-basil"></div>
-                            </label>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
+                if (!name || !ingredients) return;
 
-        // Attiva / Disattiva pizza esaurita
-        function togglePizzaAvailability(id) {
-            const pizza = appState.pizzas.find(p => p.id === id);
-            if (pizza) {
-                pizza.available = pizza.available === false ? true : false;
+                if (idVal) {
+                    const existing = appState.pizzas.find(function(p) { return String(p.id) === String(idVal); });
+                    if (existing) {
+                        existing.name = name;
+                        existing.ingredients = ingredients;
+                        existing.category = category;
+                        existing.recommended = recommended;
+                        existing.vegetarian = vegetarian;
+                        existing.spicy = spicy;
+                        existing.note = note;
+                    }
+                    showToast('"' + name + '" aggiornata!', '✏️');
+                } else {
+                    const maxId = appState.pizzas.reduce(function(max, p) { return Math.max(max, Number(p.id) || 0); }, 0);
+                    appState.pizzas.push({
+                        id: maxId + 1,
+                        name: name,
+                        ingredients: ingredients,
+                        category: category,
+                        recommended: recommended,
+                        vegetarian: vegetarian,
+                        spicy: spicy,
+                        note: note,
+                        available: true
+                    });
+                    showToast('"' + name + '" aggiunta al menù!', '🍕');
+                }
+
                 saveState();
+                window.resetPizzaForm();
                 renderChefPizzaList();
                 renderMenu();
-                showToast(pizza.available ? `"${pizza.name}" rimessa nel menù` : `"${pizza.name}" segnata come esaurita`);
-            }
-        }
+                window.switchChefTab('list');
+            };
 
-        // Prepara il form per modificare una pizza esistente
-        function editPizza(id) {
-            const pizza = appState.pizzas.find(p => p.id === id);
-            if (!pizza) return;
-
-            document.getElementById('edit-pizza-id').value = pizza.id;
-            document.getElementById('form-name').value = pizza.name;
-            document.getElementById('form-ingredients').value = pizza.ingredients;
-            document.getElementById('form-category').value = pizza.category;
-            document.getElementById('form-recommended').checked = !!pizza.recommended;
-            document.getElementById('form-vegetarian').checked = !!pizza.vegetarian;
-            document.getElementById('form-spicy').checked = !!pizza.spicy;
-            document.getElementById('form-note').value = pizza.note || '';
-
-            document.getElementById('form-title').textContent = `Modifica: ${pizza.name}`;
-            document.getElementById('cancel-edit-btn').classList.remove('hidden');
-
-            switchChefTab('add');
-        }
-
-        // Resetta il form
-        function resetPizzaForm() {
-            document.getElementById('pizza-form').reset();
-            document.getElementById('edit-pizza-id').value = '';
-            document.getElementById('form-title').textContent = 'Aggiungi Nuova Pizza / Fuori Menù';
-            document.getElementById('cancel-edit-btn').classList.add('hidden');
-        }
-
-        // Salva pizza nuova o modificata
-        function savePizzaForm(event) {
-            event.preventDefault();
-
-            const editId = document.getElementById('edit-pizza-id').value;
-            const name = document.getElementById('form-name').value.trim();
-            const ingredients = document.getElementById('form-ingredients').value.trim();
-            const category = document.getElementById('form-category').value;
-            const recommended = document.getElementById('form-recommended').checked;
-            const vegetarian = document.getElementById('form-vegetarian').checked;
-            const spicy = document.getElementById('form-spicy').checked;
-            const note = document.getElementById('form-note').value.trim();
-
-            if (editId) {
-                // Aggiorna esistente
-                const idx = appState.pizzas.findIndex(p => p.id == editId);
+            window.deletePizza = function(id) {
+                const idx = appState.pizzas.findIndex(function(p) { return p.id === id; });
                 if (idx !== -1) {
-                    appState.pizzas[idx] = {
-                        ...appState.pizzas[idx],
-                        name,
-                        ingredients,
-                        category,
-                        recommended,
-                        vegetarian,
-                        spicy,
-                        note
-                    };
-                    showToast(`Pizza "${name}" aggiornata!`);
+                    const removedName = appState.pizzas[idx].name;
+                    appState.pizzas.splice(idx, 1);
+                    saveState();
+                    renderChefPizzaList();
+                    renderMenu();
+                    showToast('"' + removedName + '" rimossa dal menù', '🗑️');
                 }
-            } else {
-                // Crea nuova pizza
-                const newPizza = {
-                    id: Date.now(),
-                    name,
-                    ingredients,
-                    category,
-                    recommended,
-                    vegetarian,
-                    spicy,
-                    note,
-                    available: true
-                };
-                appState.pizzas.unshift(newPizza); // Aggiunge in cima
-                showToast(`Nuova pizza "${name}" aggiunta!`);
+            };
+
+            window.saveGeneralSettings = function() {
+                const bannerVal = document.getElementById('settings-banner').value.trim();
+                const extrasRaw = document.getElementById('settings-extras').value;
+
+                appState.bannerText = bannerVal || DEFAULT_DATA.bannerText;
+                appState.extras = extrasRaw
+                    .split(',')
+                    .map(function(s) { return s.trim(); })
+                    .filter(function(s) { return s.length > 0; });
+
+                saveState();
+                renderBanner();
+                renderExtras();
+                showToast('Avviso ed extra aggiornati!', '✅');
+            };
+
+            window.showResetConfirm = function() {
+                document.getElementById('btn-reset-step1').classList.add('hidden');
+                document.getElementById('btn-reset-step2').classList.remove('hidden');
+            };
+
+            window.cancelResetConfirm = function() {
+                document.getElementById('btn-reset-step2').classList.add('hidden');
+                document.getElementById('btn-reset-step1').classList.remove('hidden');
+            };
+
+            window.executeResetMenu = function() {
+                const fresh = cloneDefaultData();
+                // Mantiene PIN personalizzato
+                fresh.pinEnabled = appState.pinEnabled;
+                fresh.pinCode = appState.pinCode;
+                appState = fresh;
+                saveState();
+                renderAll();
+                renderChefPizzaList();
+                window.cancelResetConfirm();
+                showToast('Menù originale ripristinato (18 specialità)!', '🔄');
+            };
+
+            window.savePinSettings = function() {
+                const enabled = document.getElementById('settings-pin-enabled').checked;
+                const code = document.getElementById('settings-pin-code').value.trim();
+                if (enabled && !code) {
+                    showToast('Inserisci un codice PIN valido', '⚠️');
+                    return;
+                }
+                appState.pinEnabled = enabled;
+                appState.pinCode = code || '1234';
+                saveState();
+                showToast('Impostazioni PIN salvate!', '🔐');
+            };
+
+            window.saveFirebaseConfigFromUI = function() {
+                const raw = document.getElementById('firebase-config-input').value.trim();
+                if (!raw) {
+                    showToast('Incolla prima la configurazione Firebase', '⚠️');
+                    return;
+                }
+                try {
+                    // Estrae oggetto JSON anche se l'utente incolla "const firebaseConfig = { ... };"
+                    const firstBrace = raw.indexOf('{');
+                    const lastBrace = raw.lastIndexOf('}');
+                    if (firstBrace === -1 || lastBrace === -1) {
+                        throw new Error('Formato non valido');
+                    }
+                    let jsonCandidate = raw.slice(firstBrace, lastBrace + 1);
+                    // Converte chiavi JS non quotate in JSON valido se necessario
+                    jsonCandidate = jsonCandidate.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+                    const parsed = JSON.parse(jsonCandidate);
+
+                    if (!parsed.apiKey || !parsed.projectId) {
+                        throw new Error('Mancano apiKey o projectId');
+                    }
+
+                    localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+                    initFirebaseSync();
+                    showToast('Firebase collegato! Sincronizzazione attiva.', '☁️');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Formato configurazione non valido. Controlla i dati.', '❌');
+                }
+            };
+
+            window.disconnectFirebaseFromUI = function() {
+                localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+                if (unsubscribeSnapshot) {
+                    unsubscribeSnapshot();
+                    unsubscribeSnapshot = null;
+                }
+                firestoreDb = null;
+                updateSyncUI(false, '⚪ Modalità Locale');
+                document.getElementById('firebase-config-input').value = '';
+                showToast('Firebase scollegato. Modalità locale attiva.', '⚪');
+            };
+
+            // =================================================================
+            // 7. NOTIFICHE TOAST & EVENT LISTENER INIZIALI
+            // =================================================================
+            let toastTimer = null;
+            function showToast(msg, icon) {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-msg');
+                const toastIcon = document.getElementById('toast-icon');
+                if (!toast || !toastMsg) return;
+
+                toastMsg.textContent = msg;
+                if (toastIcon) toastIcon.textContent = icon || '✅';
+
+                toast.classList.remove('opacity-0');
+                toast.classList.add('opacity-100');
+
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function() {
+                    toast.classList.remove('opacity-100');
+                    toast.classList.add('opacity-0');
+                }, 2600);
             }
 
-            saveState();
-            resetPizzaForm();
-            renderChefPizzaList();
-            renderMenu();
-            switchChefTab('list');
-        }
+            function bindEvents() {
+                // Doppio aggancio sicuro sul pulsante principale "Vai al menù"
+                const enterBtn = document.getElementById('btn-enter-menu');
+                if (enterBtn) {
+                    enterBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        window.enterMenu();
+                    });
+                }
 
-        // Salva avviso ed extra
-        function saveGeneralSettings() {
-            const newBanner = document.getElementById('settings-banner').value.trim();
-            const rawExtras = document.getElementById('settings-extras').value;
+                // Filtri categoria
+                document.querySelectorAll('.filter-btn').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        currentFilter = btn.getAttribute('data-filter') || 'all';
+                        document.querySelectorAll('.filter-btn').forEach(function(b) {
+                            b.classList.remove('active', 'bg-charcoal', 'text-cream', 'shadow-sm');
+                            b.classList.add('bg-cream', 'text-wood', 'border', 'border-stone-200');
+                        });
+                        btn.classList.add('active', 'bg-charcoal', 'text-cream', 'shadow-sm');
+                        btn.classList.remove('bg-cream', 'text-wood', 'border', 'border-stone-200');
+                        renderMenu();
+                    });
+                });
 
-            if (newBanner) {
-                appState.bannerText = newBanner;
+                // Ricerca testuale
+                const searchInput = document.getElementById('search-input');
+                const clearBtn = document.getElementById('clear-search');
+                if (searchInput) {
+                    searchInput.addEventListener('input', function(e) {
+                        searchQuery = e.target.value || '';
+                        if (clearBtn) {
+                            if (searchQuery.length > 0) clearBtn.classList.remove('hidden');
+                            else clearBtn.classList.add('hidden');
+                        }
+                        renderMenu();
+                    });
+                }
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', function() {
+                        searchQuery = '';
+                        if (searchInput) searchInput.value = '';
+                        clearBtn.classList.add('hidden');
+                        renderMenu();
+                    });
+                }
             }
 
-            appState.extras = rawExtras
-                .split(',')
-                .map(item => item.trim())
-                .filter(item => item.length > 0);
-
-            saveState();
+            // Avvio immediato
             renderAll();
-            showToast('Avviso ed extra aggiornati!');
-        }
-
-        // Conferma a 2 passaggi per ripristino (senza window.confirm)
-        function showResetConfirm() {
-            document.getElementById('btn-reset-step1').classList.add('hidden');
-            document.getElementById('btn-reset-step2').classList.remove('hidden');
-        }
-
-        function cancelResetConfirm() {
-            document.getElementById('btn-reset-step1').classList.remove('hidden');
-            document.getElementById('btn-reset-step2').classList.add('hidden');
-        }
-
-        function executeResetMenu() {
-            appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-            saveState();
-            renderAll();
-            renderChefPizzaList();
-            document.getElementById('settings-banner').value = appState.bannerText;
-            document.getElementById('settings-extras').value = appState.extras.join(', ');
-            cancelResetConfirm();
-            showToast('Menù originale ripristinato!', '🔄');
-        }
-
-        // Mostra toast di conferma
-        let toastTimeout;
-        function showToast(message, icon = '✅') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = message;
-            document.getElementById('toast-icon').textContent = icon;
-            
-            toast.classList.remove('opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('opacity-0');
-            }, 2600);
-        }
-
-        // Sicurezza contro XSS per i testi inseriti
-        function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
-        }
+            bindEvents();
+            initFirebaseSync();
+        })();
     </script>
 </body>
 </html>
